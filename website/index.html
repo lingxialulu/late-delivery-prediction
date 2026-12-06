@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late Delivery Warnings</title>
+<meta name="description" content="Can we warn customers early that their order will arrive late? Results of a late-delivery prediction study on Olist e-commerce data.">
+<style>
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --text: #1b1b1b;
+    --text-2: #5c5c5c;
+    --line: #e4e4e0;
+    --accent: #1f6fd1;
+    --accent-soft: #e8f1fc;
+    --warn-soft: #fdf3e6;
+    --warn-line: #e3a447;
+    --good: #0f7a2a;
+    --bad: #b3261e;
+    --chart-bg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161616;
+      --surface: #1f1f1f;
+      --text: #ededed;
+      --text-2: #a6a6a6;
+      --line: #333333;
+      --accent: #5aa0f2;
+      --accent-soft: #1c2a3b;
+      --warn-soft: #2e2416;
+      --warn-line: #c98a2e;
+      --good: #4cc56b;
+      --bad: #f2867f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161616; --surface: #1f1f1f; --text: #ededed; --text-2: #a6a6a6;
+    --line: #333333; --accent: #5aa0f2; --accent-soft: #1c2a3b;
+    --warn-soft: #2e2416; --warn-line: #c98a2e; --good: #4cc56b; --bad: #f2867f;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; }
+  header.hero { padding: 56px 0 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 8px; }
+  h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.01em; }
+  .lede { font-size: 19px; color: var(--text-2); margin: 0; max-width: 680px; }
+  .meta { margin-top: 18px; font-size: 14px; color: var(--text-2); display: flex; gap: 18px; flex-wrap: wrap; }
+  .meta a { color: var(--accent); }
+
+  nav.toc { margin: 24px 0 8px; font-size: 15px; }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc a { color: var(--text-2); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+  @media (max-width: 560px) { nav.toc ol { columns: 1; } }
+
+  section { padding-top: 40px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 0 0 12px; letter-spacing: -.005em; }
+  h2 .num { color: var(--text-2); font-weight: 500; margin-right: 6px; }
+  h3 { font-size: 18px; margin: 24px 0 8px; }
+  p { margin: 0 0 14px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  code { font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+
+  .summary { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-top: 28px; }
+  .summary h2 { font-size: 20px; margin-bottom: 10px; }
+  .summary ul { margin: 0; }
+
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn-line); background: var(--warn-soft); }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 18px 0; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat .v { font-size: 28px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 14px; color: var(--text-2); margin-top: 4px; }
+
+  .table-wrap { overflow-x: auto; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--text-2); font-size: 13px; text-transform: uppercase; letter-spacing: .03em; background: var(--bg); }
+  tr:last-child td { border-bottom: 0; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.n { text-align: right; }
+  tr.hl td { background: var(--accent-soft); font-weight: 600; }
+
+  figure { margin: 22px 0; }
+  figure .frame { background: var(--chart-bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 14px; color: var(--text-2); margin-top: 8px; }
+
+  .io { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .io { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin-top: 0; }
+  pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 12px 0 16px; }
+
+  .yes { color: var(--good); font-weight: 600; }
+  .no { color: var(--bad); font-weight: 600; }
+
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <p class="eyebrow">Logistics · Late-delivery warnings</p>
+  <h1>Can we warn customers before their order arrives late?</h1>
+  <p class="lede">We tested whether purchase-time information can flag orders likely to miss their promised delivery date, so those customers can be warned automatically before the delay happens. This page summarises what we built, how well it works, and where it falls short.</p>
+  <div class="meta">
+    <span>Data: Olist Brazilian e-commerce, 2017–2018</span>
+    <!-- TODO: replace href and text with the repository URL -->
+    <span>Code: <a href="#" id="github-link">GitHub repository (link to be added)</a></span>
+  </div>
+</header>
+
+<div class="summary">
+  <h2>Summary for decision-makers</h2>
+  <ul>
+    <li><strong>Late deliveries are rare and shift over time.</strong> About 7% of orders arrive late, but the monthly rate varies from 1% to 19%.</li>
+    <li><strong>The model ranks risk better than chance.</strong> Flagging the riskiest 10% of orders catches 2 to 3.5 times more late orders than flagging at random (3.3 times on the validation months, 2.0 times on the test months).</li>
+    <li><strong>A simple rule beat the model in the most recent months.</strong> "Flag the shortest promised delivery windows" caught 41% of late orders in Jun–Aug 2018, against 21–26% for the models. The same rule was no better than random two months earlier.</li>
+    <li><strong>Recommendation:</strong> do not deploy the model alone yet. Pilot it next to the promised-window rule, retrain monthly on recent orders, and keep the method that performs better on the latest month.</li>
+  </ul>
+</div>
+
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#problem">The problem and the decision</a></li>
+    <li><a href="#why-ml">Why prediction, and is AI needed?</a></li>
+    <li><a href="#data">Data source and how we used it</a></li>
+    <li><a href="#io">Inputs and outputs</a></li>
+    <li><a href="#model">Model choice</a></li>
+    <li><a href="#evaluation">Evaluation on unseen data</a></li>
+    <li><a href="#comparison">Model vs simple rules vs random</a></li>
+    <li><a href="#limits">Failures, bad inputs and limitations</a></li>
+  </ol>
+</nav>
+
+<section id="problem">
+  <h2><span class="num">1</span>The problem and the decision it supports</h2>
+  <p>At checkout, every customer sees an estimated delivery date. When an order arrives after that date, the customer is let down and is more likely to complain or leave a bad review. Telling customers about a likely delay <em>before</em> it happens softens the impact.</p>
+  <p>Warnings are sent automatically, so the number we send costs no staff time. The real cost is <strong>unnecessary warnings</strong>: each warning for an order that then arrives on time is a false alarm that worries the customer and makes future warnings less believable. Warning more orders catches more late ones, but also sends more false alarms. The decision this work supports is therefore:</p>
+  <div class="callout">
+    <p><strong>Which new orders should get an automatic warning?</strong> Warn only the riskiest share of orders at the moment they are placed (for example 5%, 10% or 20%), with the share set to keep unnecessary warnings at an acceptable level.</p>
+  </div>
+  <p>An order counts as <strong>late</strong> if it is delivered on a calendar day after the estimated delivery date.</p>
+</section>
+
+<section id="why-ml">
+  <h2><span class="num">2</span>Why this is a prediction problem, and whether AI is needed</h2>
+  <p>We need to say something about the future (will this order be late?) from what we know now (order details at purchase). We have tens of thousands of past orders with known outcomes to learn from. That makes it a standard <strong>supervised classification</strong> problem, well suited to machine learning:</p>
+  <ul>
+    <li>Many factors may interact: distance, destination state, product size and weight, freight cost, the promised window, time of year.</li>
+    <li>A model can weigh all of them at once and produce a risk ranking, which matches the "warn only the riskiest X%" decision.</li>
+    <li>It can be retrained as conditions change.</li>
+  </ul>
+  <h3>Prediction, not cause and effect</h3>
+  <p>The warnings do not try to change whether an order is late; they only tell the customer in advance. So we only need to know <em>which</em> orders will be late, not <em>why</em>, or what would happen if we changed something such as the carrier or the promised date. That makes this a <strong>prediction problem, not a causal one</strong>. A model can use any signal that reliably goes with lateness, even one that does not cause it, as long as it is known at purchase time. If the business later wanted to <em>reduce</em> late deliveries, for example by changing promised dates, that would be a causal question and would need a different kind of analysis.</p>
+  <h3>Can it be done without AI?</h3>
+  <p><strong>Yes, partly.</strong> Simple rules are possible, such as "flag orders with a short promised window" or "flag orders shipped between states". We tested two such rules alongside the models (<a href="#comparison">section 7</a>). The result is mixed: the models were clearly better in Apr–May 2018, but the promised-window rule was better in Jun–Aug 2018. A rule is cheaper and easier to explain, so it should stay in place as a benchmark that any model must beat.</p>
+</section>
+
+<section id="data">
+  <h2><span class="num">3</span>Data source and how we used it</h2>
+  <p><strong>Source:</strong> <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Brazilian E-Commerce Public Dataset by Olist</a> (Kaggle). It contains about 99,400 anonymised orders placed on the Olist marketplace between September 2016 and October 2018, spread over nine linked tables: orders, order items, payments, reviews, customers, sellers, products, a category translation and zip-code geolocation.</p>
+  <h3>How we used it</h3>
+  <ul>
+    <li><strong>Orders kept:</strong> 96,201 delivered orders placed between January 2017 and August 2018. We dropped the small 2016 ramp-up period and orders whose promised date fell after the data ends, since we cannot tell whether those were late.</li>
+    <li><strong>Only purchase-time information.</strong> Every input must be known when the order is placed. We excluded anything that happens later (carrier hand-over, actual delivery date, order status, customer reviews), because using it would make results look far better than they could be in practice.</li>
+    <li><strong>Features built:</strong> promised delivery window in days; purchase hour, weekday and month; customer–seller distance (from zip-code coordinates) and whether they are in different states; number of items and sellers; price, freight and freight-to-price ratio; product weight, volume and category; customer and seller state; payment type and installments.</li>
+    <li><strong>Seller history tested, then dropped.</strong> We tried each seller's past late rate, counting only past orders whose outcome was already known at the time of purchase. It did not improve results, because late deliveries in this data are driven mostly by disruptions that hit all sellers at once.</li>
+  </ul>
+</section>
+
+<section id="io">
+  <h2><span class="num">4</span>Inputs and outputs of the solution</h2>
+  <div class="io">
+    <div class="card">
+      <h3>Input: one new order</h3>
+      <ul>
+        <li><strong>Required:</strong> purchase time, estimated delivery date, and the items (price and freight for each)</li>
+        <li><strong>Optional:</strong> customer state and zip code; payment type, installments and number of payments; per item seller state and zip, product category, weight and dimensions</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Output: a risk assessment</h3>
+      <ul>
+        <li><strong>Risk level:</strong> <em>high</em> (riskiest 10%), <em>elevated</em> (riskiest 20%) or <em>normal</em></li>
+        <li><strong>Percentile:</strong> how this order compares with recent orders (0–100)</li>
+        <li><strong>Risk score:</strong> 0–1, used for ranking only; it is not a probability</li>
+        <li><strong>Warnings</strong> about any input problems, or a clear <strong>error</strong> if the order cannot be scored</li>
+      </ul>
+    </div>
+  </div>
+  <p>Example: a 15 kg furniture order from São Paulo to Maranhão with a 6-day promise returns:</p>
+  <pre>{"ok": true, "risk_score": 0.982, "percentile": 100.0, "risk_level": "high", "warnings": []}</pre>
+  <p>A typical São Paulo to São Paulo beauty order with a 3-week promise returns <code>"risk_level": "normal"</code> at the 15th percentile.</p>
+</section>
+
+<section id="model">
+  <h2><span class="num">5</span>Model choice: why logistic regression over gradient boosting</h2>
+  <p>We compared two models: <strong>logistic regression</strong>, a simple weighted-sum model, and <strong>gradient boosting</strong>, a more flexible model that combines many decision trees and often wins on tabular data. We chose logistic regression for two reasons:</p>
+  <ol>
+    <li><strong>It won where the choice was made.</strong> We picked the model on the validation period (Apr–May 2018), before looking at the test period. There, logistic regression caught 35% of late orders when flagging 10%, against 24% for gradient boosting.</li>
+    <li><strong>It is easier to explain.</strong> Each input has one weight that can be read and checked, which matters when telling a customer their order may be late.</li>
+  </ol>
+  <div class="callout warn">
+    <p>To be transparent: on the test months, gradient boosting caught more late orders than logistic regression when flagging 10% of orders (26% vs 21%) and 20% of orders (45% vs 34%), though fewer at 5% (10% vs 14%). It also held up better between periods: at 10%, logistic regression fell from 35% on validation to 21% on test, while gradient boosting went from 24% to 26%. Choosing a model after seeing test results would overstate how well it works, so we kept the validation-based choice. Both models trailed the simple promised-window rule at every level on the test months, and gradient boosting should be compared again when the models are retrained on recent data.</p>
+  </div>
+</section>
+
+<section id="evaluation">
+  <h2><span class="num">6</span>How we evaluated it on unseen data</h2>
+  <p>We split orders <strong>by purchase date</strong>, not at random. The model learns from the past and is judged on later months it has never seen, just as it would be used in practice.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Period</th><th>Purchase dates</th><th class="n">Orders</th><th class="n">Late rate</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>Training</td><td>Jan 2017 – Mar 2018</td><td class="n">64,053</td><td class="n">8.0%</td><td>Fitting the models</td></tr>
+        <tr><td>Validation</td><td>Apr – May 2018</td><td class="n">13,547</td><td class="n">5.5%</td><td>Choosing the model and settings</td></tr>
+        <tr><td>Test</td><td>Jun – Aug 2018</td><td class="n">18,601</td><td class="n">3.6%</td><td>Final check, used once</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Metrics</h3>
+  <p>Because only a few percent of orders are late, accuracy is misleading: predicting "never late" is 96% accurate on the test months and useless. We used:</p>
+  <ul>
+    <li><strong>Recall:</strong> the share of late orders we warned about. This shows how many affected customers get advance notice.</li>
+    <li><strong>Precision:</strong> the share of warned customers whose order really was late. Low precision means many unnecessary warnings.</li>
+    <li><strong>F1:</strong> a single score balancing precision and recall.</li>
+    <li><strong>Confusion matrix:</strong> counts of correct warnings, unnecessary warnings, missed late orders and correctly unflagged orders.</li>
+  </ul>
+  <p>We compared all methods at the <strong>same warning rate</strong> (flagging the riskiest 5%, 10% or 20% of orders). Capping the share of orders warned is how the number of unnecessary warnings is kept under control, and it makes the methods directly comparable: at the same rate, catching more late orders also means fewer false alarms. Picking a fixed probability cutoff did not work: the late rate moved so much between periods that a cutoff tuned in one period flagged far too many or too few orders in the next.</p>
+  <div class="stats">
+    <div class="stat"><div class="v">35%</div><div class="l">of late orders caught by logistic regression flagging 10% of orders (validation)</div></div>
+    <div class="stat"><div class="v">21%</div><div class="l">caught by the same model on the later test months</div></div>
+    <div class="stat"><div class="v">~11%</div><div class="l">caught by flagging 10% of orders at random</div></div>
+  </div>
+</section>
+
+<section id="comparison">
+  <h2><span class="num">7</span>Comparison with simple rules and random flagging</h2>
+  <p>We compared the models with three methods that use no machine learning:</p>
+  <ul>
+    <li><strong>Random flagging:</strong> the floor any method must beat.</li>
+    <li><strong>Promised-window rule:</strong> flag the orders with the shortest promised delivery window.</li>
+    <li><strong>Cross-state rule:</strong> flag orders where seller and customer are in different states. It was no better than random in either period, so it is left out of the chart.</li>
+  </ul>
+  <figure>
+    <div class="frame"><img src="assets/capacity_comparison.png" alt="Two line charts of the share of late orders caught when flagging 5%, 10% and 20% of orders. On validation, logistic regression is highest (21%, 35%, 53%), gradient boosting second, and the promised-window rule is close to random. On test, the promised-window rule is highest (24%, 41%, 56%), gradient boosting and logistic regression are in between, and random is lowest." width="2007" height="975"></div>
+    <figcaption>Share of late orders caught when each method flags the same share of orders. Left: validation months. Right: test months.</figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Flagging the riskiest 10%</th><th class="n">Validation: late orders caught</th><th class="n">Test: late orders caught</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>Logistic regression (chosen)</td><td class="n">259 of 749 (35%)</td><td class="n">144 of 672 (21%)</td></tr>
+        <tr><td>Gradient boosting</td><td class="n">183 of 749 (24%)</td><td class="n">176 of 672 (26%)</td></tr>
+        <tr><td>Promised-window rule</td><td class="n">64 of 749 (9%)</td><td class="n">277 of 672 (41%)</td></tr>
+        <tr><td>Random flagging</td><td class="n">79 of 749 (11%)</td><td class="n">72 of 672 (11%)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Why the result flips between periods</h3>
+  <p>In mid-2018 Olist sharply shortened its delivery promises: the median window fell from 27 days in June to 13 days in August, and many of those tighter promises were missed. Before that, a short promise was <em>not</em> a warning sign, so the model, trained on 2017 and early 2018, learned to give it little weight. The rule happened to match the new situation; the model had never seen it.</p>
+  <figure>
+    <div class="frame"><img src="assets/monthly_late_rate_promised_days.png" alt="Two stacked line charts by purchase month from January 2017 to August 2018. Top: late-delivery rate, mostly 3 to 7 percent, with spikes of 12 percent in November 2017 and 19 percent in March 2018, then 1 to 6 percent in mid-2018. Bottom: median promised delivery window, mostly 21 to 27 days, falling from 27 days in June 2018 to 13 days in August 2018." width="1839" height="1180"></div>
+    <figcaption>Monthly late-delivery rate (top) and median promised delivery window (bottom). Shaded areas are the validation and test periods.</figcaption>
+  </figure>
+</section>
+
+<section id="limits">
+  <h2><span class="num">8</span>Where it fails, how bad inputs are handled, and limitations</h2>
+  <h3>Where it fails</h3>
+  <ul>
+    <li><strong>When conditions change.</strong> The model learns patterns from the past. When the business changes how it sets promises (mid-2018) or a disruption hits all sellers at once (the Feb–Mar 2018 spike), it falls behind until it is retrained.</li>
+    <li><strong>Many unnecessary warnings.</strong> Even at its best, most flagged orders arrive on time: on the test months, about 1 in 13 warned customers actually got a late order. Warnings should be worded as "possible delay", not a promise of one.</li>
+    <li><strong>Nationwide disruptions are invisible at purchase.</strong> Strikes, holiday peaks and carrier problems are not in the order data, and they drive many of the late deliveries.</li>
+  </ul>
+  <h3>How the code handles bad inputs</h3>
+  <p>The prediction function checks every order before scoring it. It either rejects the order with a clear reason, or scores it and lists any problems it worked around:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Input problem</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Estimated delivery date before purchase date</td><td><span class="no">Rejected</span> with the two dates in the message</td></tr>
+        <tr><td>Missing or unreadable date, no items, price of zero or less, negative freight or weight, text where a number is expected</td><td><span class="no">Rejected</span> with the reason</td></tr>
+        <tr><td>Promised window over 180 days</td><td><span class="no">Rejected</span> as implausible</td></tr>
+        <tr><td>Missing weight or dimensions</td><td><span class="yes">Scored</span>; typical values filled in, with a warning</td></tr>
+        <tr><td>Unknown or invalid state (e.g. "XX"), unknown category or payment type</td><td><span class="yes">Scored</span>; treated as unknown, with a warning</td></tr>
+        <tr><td>Missing seller or customer state</td><td><span class="yes">Scored</span>; counted as cross-state, as during training, with a warning</td></tr>
+        <tr><td>Missing installments or number of payments</td><td><span class="yes">Scored</span>; assumed 1, with a warning</td></tr>
+        <tr><td>Numbers sent as text, lowercase states, Portuguese category names</td><td><span class="yes">Accepted</span> and converted automatically</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>We also checked that the prediction function gives exactly the same scores as the evaluated model on 200 real orders from the test months.</p>
+  <h3>Limitations</h3>
+  <ul>
+    <li><strong>Old data.</strong> The data ends in 2018 and comes from one marketplace. Results need to be re-checked on current orders before any rollout.</li>
+    <li><strong>Trained on Jan 2017 – Mar 2018 only.</strong> The saved model does not yet reflect the shorter promises of mid-2018.</li>
+    <li><strong>The score is not a probability.</strong> It is reliable only for ranking orders against each other.</li>
+    <li><strong>Only delivered orders.</strong> Orders that were cancelled or never arrived were excluded, so the hardest cases are under-represented.</li>
+    <li><strong>A short test period.</strong> Three months is enough to see the pattern, but the results move a lot from month to month.</li>
+  </ul>
+  <div class="callout">
+    <p><strong>Next steps:</strong> retrain monthly on the most recent orders; add a feature for how tight a promise is compared with recent deliveries on the same route; and run a small pilot that compares the model and the promised-window rule on live orders before choosing one.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Data: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce Public Dataset</a>. Code: <a href="#">GitHub repository (link to be added)</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>
