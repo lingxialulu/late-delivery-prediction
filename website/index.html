@@ -119,8 +119,7 @@
   <p class="lede">We tested whether purchase-time information can flag orders likely to miss their promised delivery date, so those customers can be warned automatically before the delay happens. This page summarises what we built, how well it works, and where it falls short.</p>
   <div class="meta">
     <span>Data: Olist Brazilian e-commerce, 2017–2018</span>
-    <!-- TODO: replace href and text with the repository URL -->
-    <span>Code: <a href="#" id="github-link">GitHub repository (link to be added)</a></span>
+    <span>Code: <a href="https://github.com/lingxialulu/late-delivery-prediction" id="github-link" target="_blank" rel="noopener">GitHub repository</a></span>
   </div>
 </header>
 
@@ -308,6 +307,9 @@
   <p>We also checked that the prediction function gives exactly the same scores as the evaluated model on 200 real orders from the test months.</p>
   <h3>Limitations</h3>
   <ul>
+    <li><strong>Does it work for everyone? Not equally.</strong> At the 10% warning rate on test, the model caught 60% of late orders in the Northeast but only 14% in the Southeast, and just 4% in São Paulo, which had most of the late orders (405 of 672). It mainly flags distant regions and misses delays near the main seller hub.</li>
+    <li><strong>Some delays cannot be seen at purchase.</strong> About a third of late test orders (235 of 672) were missed by the logistic regression, gradient boosting and the promised-window rule alike. These orders look like ordinary orders: typical months, regions and promised windows (median 16 days, against 7 for the late orders that were caught). They seem unpredictable from purchase-time data alone, probably because of things the data does not hold, such as carrier or warehouse problems. The other late orders were caught by one method but missed by another: the model catches mostly distant regions, the rule mostly short promises. The two catch different late orders and could work better together.</li>
+    <li><strong>More data from the same period does not help.</strong> Training on 25%, 50% and 100% of the training orders gave the same result on test (21% of late orders caught at 10% each time). Retraining on recent orders matters more than adding history.</li>
     <li><strong>Old data.</strong> The data ends in 2018 and comes from one marketplace. Results need to be re-checked on current orders before any rollout.</li>
     <li><strong>Trained on Jan 2017 – Mar 2018 only.</strong> The saved model does not yet reflect the shorter promises of mid-2018.</li>
     <li><strong>The score is not a probability.</strong> It is reliable only for ranking orders against each other.</li>
@@ -320,7 +322,7 @@
 </section>
 
 <footer>
-  <p>Data: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce Public Dataset</a>. Code: <a href="#">GitHub repository (link to be added)</a>.</p>
+  <p>Data: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce Public Dataset</a>. Code: <a href="https://github.com/lingxialulu/late-delivery-prediction" target="_blank" rel="noopener">GitHub repository</a>.</p>
 </footer>
 
 </main>
