@@ -61,6 +61,7 @@ Run these from the project folder, in this order:
 .venv/bin/python make_charts.py       # ~10 s: the two webpage charts
 .venv/bin/python report_numbers.py    # ~10 s: prints every number on the webpage
 .venv/bin/python predict.py           # ~30 s: trains the saved model, examples, consistency check
+.venv/bin/python extra_checks.py      # ~10 s: results by region, learning curve, shared misses
 ```
 
 Then copy the charts into the website:
@@ -84,6 +85,9 @@ scikit-learn or pandas may change the last digits.
 | `report_numbers.py` | printed to screen | Every number quoted on the webpage, grouped by section |
 | `predict.py` | `outputs/late_risk_model.pkl` | The trained logistic regression used by `predict_late_risk` |
 | | printed to screen | Example predictions and a check against 200 real test orders |
+| `extra_checks.py` | `outputs/region_results.csv` | Orders warned and late orders caught at 10%, by customer region and state, for the model and the promised-window rule |
+| | `outputs/learning_curve.csv` | Results when training on 25%, 50% and 100% of the training orders (5 random subsets for 25% and 50%) |
+| | `outputs/missed_late_orders.csv` | Late test orders, with which methods caught each one at 10% |
 
 ### Where each webpage number comes from
 
@@ -96,6 +100,7 @@ scikit-learn or pandas may change the last digits.
 | 6. Evaluation | Split sizes and late rates; 96% "never late" accuracy; 35%, 21%, ~11% | `report_numbers.py` |
 | 7. Comparison | Capacity chart and table; 27 → 13 promised days; monthly chart | `make_charts.py`, `report_numbers.py` |
 | 8. Limitations | "1 in 13" warned customers had a late order; bad-input handling; 200-order check | `report_numbers.py`, `predict.py` |
+| 8. Limitations | Results by region (Northeast 60%, Southeast 14%, São Paulo 4%); learning curve (21%, 21%, 21%); 235 of 672 late orders missed by all methods | `extra_checks.py` |
 
 ## 4. Using the prediction function
 
@@ -127,6 +132,7 @@ probability; use `percentile` or `risk_level` for decisions.
 | `make_charts.py` | Draws the two webpage charts |
 | `report_numbers.py` | Prints every number quoted on the webpage |
 | `predict.py` | `predict_late_risk()` for one new order, with input validation |
+| `extra_checks.py` | Checks results by customer region and computes the learning curve |
 | `website/` | The manager webpage (`index.html`) and its chart images |
 | `outputs/` | Result tables and charts produced by the scripts |
 | `requirements.txt` | Exact package versions used |
